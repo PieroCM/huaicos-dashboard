@@ -1,0 +1,36 @@
+# Levanta backend (FastAPI) + frontend (nginx con el SPA) con un solo comando:
+#   docker compose up --build
+# Frontend: http://localhost:8080   ·   Backend/Swagger: http://localhost:8000/docs
+# El navegador llama /api -> nginx -> backend:8000. Open-Meteo sale a internet por la red por defecto.
+
+services:
+  backend:
+    build: ./backend
+    image: huaicos-backend
+    container_name: huaicos-backend
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://localhost:8000/health',timeout=4).status==200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 40s
+
+  frontend:
+    build: ./frontend
+    image: huaicos-frontend
+    container_name: huaicos-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1/"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s

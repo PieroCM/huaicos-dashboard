@@ -1,0 +1,117 @@
+:root {
+  /* Paleta institucional azul-gris */
+  --azul-900: #0f2540;
+  --azul-800: #14365e;
+  --azul-700: #1e4976;
+  --azul-600: #2563eb;
+  --slate-50: #f8fafc;
+  --slate-100: #f1f5f9;
+  --slate-200: #e2e8f0;
+  --slate-300: #cbd5e1;
+  --slate-500: #64748b;
+  --slate-700: #334155;
+  --slate-900: #0f172a;
+
+  /* Semáforo */
+  --verde: #22c55e;
+  --amarillo: #f59e0b;
+  --rojo: #ef4444;
+
+  --sombra: 0 1px 3px rgba(15, 37, 64, 0.12), 0 1px 2px rgba(15, 37, 64, 0.08);
+  --sombra-md: 0 4px 12px rgba(15, 37, 64, 0.14);
+  --radio: 12px;
+
+  font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+  color: var(--slate-900);
+  background: var(--slate-100);
+}
+
+* { box-sizing: border-box; }
+
+html, body, #app {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+h1, h2, h3, h4 { margin: 0; font-weight: 600; }
+
+.panel {
+  background: #fff;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+
+.panel-titulo {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--slate-500);
+  margin-bottom: 0.6rem;
+}
+
+/* Badge de nivel (semáforo) */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.22rem 0.66rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.8rem;
+  color: #fff;
+  white-space: nowrap;
+}
+.badge .punto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+}
+.nivel-VERDE { background: var(--verde); }
+.nivel-AMARILLO { background: var(--amarillo); }
+.nivel-ROJO { background: var(--rojo); }
+
+.texto-VERDE { color: var(--verde); }
+.texto-AMARILLO { color: var(--amarillo); }
+.texto-ROJO { color: var(--rojo); }
+
+/* Tags DÓNDE / CUÁNDO */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.12rem 0.5rem;
+  border-radius: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: var(--slate-100);
+  color: var(--slate-700);
+  border: 1px solid var(--slate-200);
+}
+
+/* Scrollbars discretos */
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-thumb { background: var(--slate-300); border-radius: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+
+/* Animación de pulso para luces ROJAS en el mapa (Leaflet path) */
+@keyframes luz-pulso-anim {
+  0%, 100% { opacity: 1; filter: drop-shadow(0 0 0 rgba(239, 68, 68, 0.9)); }
+  50% { opacity: 0.45; filter: drop-shadow(0 0 9px rgba(239, 68, 68, 1)); }
+}
+.luz-pulso { animation: luz-pulso-anim 1.2s ease-in-out infinite; transform-origin: center; }
+
+/* Popups del mapa */
+.popup-alerta { font-family: inherit; min-width: 190px; }
+.popup-alerta h4 { font-size: 0.95rem; margin-bottom: 0.35rem; }
+.popup-alerta .fila { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.82rem; padding: 0.1rem 0; }
+.popup-alerta .fila b { font-variant-numeric: tabular-nums; }
