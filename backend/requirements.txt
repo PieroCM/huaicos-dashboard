@@ -1,0 +1,11 @@
+# Backend FastAPI (runtime, SIN Spark).
+# Versiones de la pila ML IGUALADAS al entorno donde se entrenaron los modelos
+# (Python 3.13, BigData) para des-serializar los .joblib sin InconsistentVersionWarning.
+fastapi
+uvicorn[standard]
+httpx
+scikit-learn==1.9.0
+numpy==2.5.0
+scipy==1.18.0
+joblib==1.5.3
+pandas==3.0.3
