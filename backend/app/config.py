@@ -36,6 +36,8 @@ UMBRAL_ROJO = 0.60
 # --- Open-Meteo ----------------------------------------------------------------------
 OPENMETEO_URL = "https://api.open-meteo.com/v1/forecast"
 TIMEZONE = "America/Lima"
-PAST_DAYS = 3
+# 31 días de histórico para el contexto de lluvia (acumulado 7/30 días, días sin lluvia).
+# Las sumas móviles de 24h/72h solo usan las últimas horas; el resto alimenta el histórico.
+PAST_DAYS = 31
 FORECAST_DAYS = 7
 CACHE_TTL_SEG = 60 * 60  # 60 minutos

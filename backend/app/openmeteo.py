@@ -68,7 +68,16 @@ def _fetch(coords: Sequence[Sequence[float]]) -> list:
     params = {
         "latitude": lats,
         "longitude": lons,
-        "hourly": "precipitation,temperature_2m,relative_humidity_2m,wind_speed_10m",
+        # series horarias: lluvia (sumas móviles), temp/humedad/viento (valor "ahora" +
+        # features diarias del pronóstico), prob. de lluvia y humedad de suelo (precursor).
+        "hourly": (
+            "precipitation,temperature_2m,relative_humidity_2m,wind_speed_10m,"
+            "precipitation_probability,soil_moisture_0_to_1cm,soil_moisture_3_to_9cm"
+        ),
+        # valores instantáneos (sin inflar las series): condición, sensación, rachas, nubes.
+        "current": "apparent_temperature,weather_code,wind_gusts_10m,cloud_cover",
+        # diario: acumulado de lluvia para el contexto histórico (7/30 días, días sin lluvia).
+        "daily": "precipitation_sum,precipitation_probability_max,weather_code,temperature_2m_max,temperature_2m_min",
         "past_days": config.PAST_DAYS,
         "forecast_days": config.FORECAST_DAYS,
         "timezone": config.TIMEZONE,
@@ -133,21 +142,59 @@ def _val(arr: list, idx: int):
     return arr[idx] if 0 <= idx < len(arr) and arr[idx] is not None else None
 
 
+def _historico_lluvia(loc: dict, hoy_str: str) -> dict:
+    """Acumulado de lluvia 7/30 días y días desde la última lluvia >= 1 mm (bloque diario)."""
+    d = loc.get("daily", {})
+    fechas = d.get("time") or []
+    psum = d.get("precipitation_sum") or []
+    idx = -1
+    for i, f in enumerate(fechas):
+        if f <= hoy_str:
+            idx = i
+    if idx < 0:
+        return {"lluvia_7d": None, "lluvia_30d": None, "dias_sin_lluvia": None}
+    prev = [(psum[i] or 0.0) for i in range(idx + 1)]
+    dias = 0
+    for v in reversed(prev):
+        if v >= 1.0:
+            break
+        dias += 1
+    return {
+        "lluvia_7d": round(sum(prev[-7:]), 1),
+        "lluvia_30d": round(sum(prev[-30:]), 1),
+        "dias_sin_lluvia": dias,
+    }
+
+
 def metricas_punto(loc: dict) -> dict:
-    """precip_instantanea / 3h / 24h / 72h, temperatura, humedad, viento (valor en 'ahora')."""
+    """Métricas "ahora" + contexto: lluvia móvil, condición, suelo e histórico de lluvia."""
     h = loc.get("hourly", {})
+    cur = loc.get("current", {})
     times = h.get("time") or []
     idx = _indice_ahora(times)
     precip = h.get("precipitation") or []
+    hoy = times[idx][:10] if idx < len(times) else _ahora_lima().strftime("%Y-%m-%d")
     return {
         "hora": times[idx] if idx < len(times) else None,
+        # Lluvia (sumas móviles hasta "ahora")
         "precip_instantanea": round(_val(precip, idx) or 0.0, 2),
         "precip_3h": _suma_movil(precip, idx, 3),
         "precip_24h": _suma_movil(precip, idx, 24),
         "precip_72h": _suma_movil(precip, idx, 72),
+        # Valores instantáneos
         "temperatura": _val(h.get("temperature_2m") or [], idx),
         "humedad": _val(h.get("relative_humidity_2m") or [], idx),
         "viento": _val(h.get("wind_speed_10m") or [], idx),
+        "sensacion": cur.get("apparent_temperature"),
+        "rachas": cur.get("wind_gusts_10m"),
+        "nubosidad": cur.get("cloud_cover"),
+        "condicion_codigo": cur.get("weather_code"),
+        "prob_lluvia": _val(h.get("precipitation_probability") or [], idx),
+        # Humedad del suelo (precursor de huaicos): volumétrica m3/m3
+        "suelo_0_1": _val(h.get("soil_moisture_0_to_1cm") or [], idx),
+        "suelo_3_9": _val(h.get("soil_moisture_3_to_9cm") or [], idx),
+        # Contexto histórico de lluvia
+        **_historico_lluvia(loc, hoy),
     }
 
 
